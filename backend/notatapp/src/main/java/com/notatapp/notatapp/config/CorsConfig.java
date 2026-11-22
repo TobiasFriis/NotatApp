@@ -23,6 +23,7 @@ public class CorsConfig {
     configuration.addAllowedOrigin("http://100.89.205.105:3000");
     configuration.addAllowedHeader("*");
     configuration.addAllowedMethod("*");
+    configuration.addAllowedOrigin("https://notatapp.tail8c1939.ts.net");
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
