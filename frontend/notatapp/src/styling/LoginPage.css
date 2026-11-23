@@ -1,27 +1,32 @@
 .login-page-wrapper{
-    position: relative;
+    box-sizing: border-box;
     display: flex;
     width: 100%;
     min-height: 100%;
+    min-height: 100dvh;
     justify-content: center;
     align-items: center;
+    padding:
+        max(1.5rem, env(safe-area-inset-top))
+        max(1rem, env(safe-area-inset-right))
+        max(1.5rem, env(safe-area-inset-bottom))
+        max(1rem, env(safe-area-inset-left));
     background-color: var(--color-background);
     color: var(--color-primary-text);
 }
 
 .login-page-form-wrapper{
-    width: 30rem;
-    height: auto;
-    text-align: center;
-    padding: 20px;
-    border-radius: 10px;
-    border: 0px solid #444444;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 26rem;
+    padding: 2rem 1.75rem;
+    border-radius: 16px;
     box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
     display: flex;
     flex-direction: column;
-    gap: 3rem;
-    align-items: center;
-    font-size: large;
+    gap: 1.75rem;
+    text-align: center;
+    font-size: 1rem;
 }
 @media (prefers-color-scheme: dark){
     .login-page-form-wrapper{
@@ -29,64 +34,92 @@
     }
 }
 
-.login-page-email-wrapper{
-    width: 20rem;
-    height: 2rem;
-    position: relative;
-}
-.login-page-email-input{
-    width: 100%;
-    height: 100%;
-    padding: 10px;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background-color: var(--color-background);
-    color: var(--color-secondary-text);
-    font-size: medium;
-}
-.login-page-email-wrapper label{
-    position: absolute;
-    top: -10px;
-    left: 15px;
-    background-color: var(--color-background);
+.login-page-form-wrapper h1{
+    margin: 0 0 0.5rem;
+    font-size: 2.25rem;
 }
 
-
+.login-page-email-wrapper,
 .login-page-password-wrapper{
-    width: 20rem;
-    height: 2rem;
     position: relative;
-}
-.login-page-password-input{
     width: 100%;
-    height: 100%;
-    padding: 10px;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background-color: var(--color-background);
-    color: var(--color-secondary-text);
-    font-size: medium;
+    text-align: left;
 }
+
+.login-page-email-wrapper label,
 .login-page-password-wrapper label{
     position: absolute;
-    top: -10px;
-    left: 15px;
+    top: 0;
+    left: 12px;
+    transform: translateY(-50%);
+    padding: 0 6px;
+    font-size: 0.85rem;
+    line-height: 1;
     background-color: var(--color-background);
+    pointer-events: none;
 }
-   
+
+.login-page-email-input,
+.login-page-password-input{
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background-color: var(--color-background);
+    color: var(--color-secondary-text);
+    /* 16px or larger stops iOS from zooming in on focus */
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.login-page-email-input:focus,
+.login-page-password-input:focus{
+    outline: none;
+    border-color: #646cff;
+    box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.25);
+}
+
+.login-page-form-wrapper a{
+    align-self: center;
+    padding: 0.5rem;
+    margin: -0.5rem 0;
+}
 
 .login-page-submit-button{
-    width: 7rem;
-    height: auto;
-    padding: 10px;
-    border: 0px;
-    border-radius: 10px;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-radius: 12px;
     cursor: pointer;
     background-color: var(--color-button-submit-bg);
     color: var(--color-button-submit-text);
-    font-size: large;
-    transition: transform 0.3s ease;
+    font-size: 1.05rem;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s ease, filter 0.15s ease;
 }
-.login-page-submit-button:hover{
-    transform: scale(1.05);
+.login-page-submit-button:active{
+    transform: scale(0.98);
+    filter: brightness(0.95);
+}
+@media (hover: hover){
+    .login-page-submit-button:hover{
+        transform: scale(1.02);
+    }
+}
+
+/* Phones: drop the card look and use the full width */
+@media (max-width: 480px){
+    .login-page-wrapper{
+        align-items: flex-start;
+        padding-top: max(15vh, env(safe-area-inset-top));
+    }
+    .login-page-form-wrapper{
+        padding: 0;
+        box-shadow: none;
+    }
 }
