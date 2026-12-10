@@ -38,7 +38,7 @@ const RegisterPage = (() => {
                         id='register-email'
                         name='email'
                         autoComplete='username'
-                        inputMode='email' 
+                        inputMode='email'
                         className='register-page-email-input'
                         value={email}
                         onChange={(e) => setEmail(e.target.value)} />
@@ -50,7 +50,7 @@ const RegisterPage = (() => {
                         id='register-password'
                         name='password'
                         autoComplete='new-password'
-                        value={password} 
+                        value={password}
                         className='register-page-password-input'
                         onChange={(e) => setPassword(e.target.value)} />
                     </div>
