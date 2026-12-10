@@ -50,6 +50,7 @@ const RegisterPage = (() => {
                         id='register-password'
                         name='password'
                         autoComplete='new-password'
+                        value={password}
                         className='register-page-password-input'
                         onChange={(e) => setPassword(e.target.value)} />
                     </div>

@@ -50,6 +50,7 @@ const LoginPage = () => {
                         id="login-password"
                         name="password"
                         autoComplete="current-password"
+                        value={password}
                         className="login-page-password-input"
                         onChange={(e) => setPassword(e.target.value)}
                     />
