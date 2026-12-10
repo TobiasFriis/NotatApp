@@ -32,17 +32,24 @@ const RegisterPage = (() => {
                 <form onSubmit={handleSubmit} className='register-page-form-wrapper'>
                     <h1>Register</h1>
                     <div className='register-page-email-wrapper'>
-                        <label>Email</label>
+                        <label htmlFor='register-email'>Email</label>
                         <input 
-                        type='text' 
+                        type='email'
+                        id='register-email'
+                        name='email'
+                        autoComplete='username'
+                        inputMode='email'
                         className='register-page-email-input'
                         value={email}
                         onChange={(e) => setEmail(e.target.value)} />
                     </div>
                     <div className='register-page-password-wrapper'>
-                        <label>Password</label>
+                        <label htmlFor='register-password'>Password</label>
                         <input 
-                        type='password' 
+                        type='password'
+                        id='register-password'
+                        name='password'
+                        autoComplete='new-password'
                         className='register-page-password-input'
                         onChange={(e) => setPassword(e.target.value)} />
                     </div>
