@@ -404,6 +404,7 @@ div[data-resize-handle] {
     font-weight: bold;
     text-align: left;
     background: var(--color-accent);
+    color: var(--color-background);
 }
 
 .ProseMirror td p,
