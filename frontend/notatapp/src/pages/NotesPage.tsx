@@ -4,7 +4,12 @@ import { NoteService } from "../services/NoteService";
 import { FolderService } from "../services/FolderService";
 import type { Folder } from "../types/Folder";
 import type { Note } from "../types/Note";
-import { MdCreateNewFolder, MdDelete, MdDeselect } from "react-icons/md";
+import {
+    MdCreateNewFolder,
+    MdDelete,
+    MdDeselect,
+    MdLogout,
+} from "react-icons/md";
 
 import DeleteFolderModal from "../component/DeleteFolderModal";
 import FolderTree from "../component/FolderTree";
@@ -279,8 +284,13 @@ const NotesPage = () => {
                 <div className="notes-page-todo-list">
                     <Todos />
                 </div>
-                <button onClick={logout} className="notes-page-logout-button">
-                    Logout
+                <button
+                    onClick={logout}
+                    className="notes-page-logout-button"
+                    aria-label="Log out"
+                    title="Log out"
+                >
+                    <MdLogout />
                 </button>
             </div>
             <TipTapEditor
