@@ -21,10 +21,6 @@
     flex-wrap: wrap;
 }
 
-.tiptap-title-wrapper button {
-    transform: translate(-50deg);
-}
-
 .tiptap-title-wrapper button:hover {
     transform: scale(1.03);
 }
@@ -44,7 +40,6 @@
     top: -20px;
     right: -20px;
     cursor: pointer;
-    transform: translate(-50deg);
     font-size: 20px;
 }
 
@@ -63,7 +58,6 @@
     top: -20px;
     right: 35px;
     cursor: pointer;
-    transform: translate(-50deg);
     font-size: 20px;
 }
 

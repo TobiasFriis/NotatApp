@@ -1,3 +1,9 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 html,
 body,
 #root {
@@ -6,6 +12,12 @@ body,
     font-family:
         ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Ubuntu Mono",
         "Roboto Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
 }
 
 button {
@@ -23,6 +35,25 @@ a {
 }
 
 :root {
+    color-scheme: light dark;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --radius: 6px;
+    --border-width: 2px;
+    --control-height: 40px;
+    --font-sm: 13px;
+    --font-md: 14px;
+    --font-lg: 16px;
+    --shadow-color: var(--color-border);
+    --shadow: 3px 3px 0 var(--shadow-color);
+    --shadow-hover: 4px 4px 0 var(--shadow-color);
+    --color-selected-bg: var(--color-button-submit-bg);
+    --color-selected-text: #111416;
+
     /* Farger for lys tema */
     --color-background: #ffffff;
     --color-primary-text: #111416;
@@ -53,5 +84,53 @@ a {
         --color-text-area: #1e1e1e;
         --color-drag-handle-bg: #444444;
         --color-drag-handle-text: #e0e0e0;
+        --shadow-color: #000000;
+    }
+}
+
+/* Shared square icon button with a hard offset shadow */
+.icon-button {
+    inline-size: var(--control-height);
+    block-size: var(--control-height);
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    padding: 0;
+    background: var(--color-left-bar);
+    color: var(--color-primary-text);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hover);
+}
+
+.icon-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icon-button,
+    .icon-button:hover,
+    .icon-button:focus-visible,
+    .icon-button:active {
+        transition: none;
+        transform: none;
     }
 }

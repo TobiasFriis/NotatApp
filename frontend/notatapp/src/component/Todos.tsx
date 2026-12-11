@@ -3,6 +3,7 @@ import "../styling/Todos.css";
 import type { Todo } from "../types/Todo";
 import { TodoService } from "../services/TodoService";
 import { IoIosCreate } from "react-icons/io";
+import { MdDelete } from "react-icons/md";
 
 const Todos = () => {
     const [todoText, setTodoText] = useState<string>("");
@@ -30,11 +31,12 @@ const Todos = () => {
 
     return (
         <div className="todo-wrapper">
-            <h2>Gjøremål</h2>
+            <h2 className="sidebar-label">To-do</h2>
             <div className="todo-create-wrapper">
                 <input
                     type="text"
-                    placeholder="Legg til gjøremål..."
+                    placeholder="Add a to-do…"
+                    aria-label="New to-do"
                     value={todoText}
                     onChange={(e) => setTodoText(e.target.value)}
                     onKeyDown={(e) => {
@@ -43,23 +45,35 @@ const Todos = () => {
                         }
                     }}
                 />
-                <button onClick={handleCreateTodo}>
+                <button
+                    className="icon-button"
+                    onClick={handleCreateTodo}
+                    aria-label="Add to-do"
+                    title="Add to-do"
+                >
                     <IoIosCreate />
                 </button>
             </div>
             <div className="todo-container">
-                <ul>
-                    {todos &&
-                        todos.map((todo) => (
-                            <li
-                                key={todo.id}
-                                className="todo-item-wrapper"
-                                onClick={() => handleDeleteTodo(todo.id)}
-                            >
-                                {todo.title}
+                {todos.length > 0 ? (
+                    <ul>
+                        {todos.map((todo) => (
+                            <li key={todo.id} className="todo-item">
+                                <span className="todo-title">{todo.title}</span>
+                                <button
+                                    className="icon-button todo-delete"
+                                    onClick={() => handleDeleteTodo(todo.id)}
+                                    aria-label={`Delete "${todo.title}"`}
+                                    title="Delete to-do"
+                                >
+                                    <MdDelete />
+                                </button>
                             </li>
                         ))}
-                </ul>
+                    </ul>
+                ) : (
+                    <p className="sidebar-empty">Nothing to do.</p>
+                )}
             </div>
         </div>
     );

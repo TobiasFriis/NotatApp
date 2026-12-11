@@ -12,7 +12,7 @@ import {
 } from "react-icons/md";
 
 import DeleteFolderModal from "../component/DeleteFolderModal";
-import FolderTree from "../component/FolderTree";
+import FolderTree, { type DragItem } from "../component/FolderTree";
 import TipTapEditor from "../component/TipTapEditor";
 import { useNavigate } from "react-router-dom";
 import Todos from "../component/Todos";
@@ -44,6 +44,11 @@ const NotesPage = () => {
     const [error, setError] = useState<boolean>(false);
 
     const [leftBarOpen, setLeftBarOpen] = useState<boolean>(true);
+
+    const [openFolders, setOpenFolders] = useState<number[]>([]);
+    const [dragging, setDragging] = useState<DragItem>();
+    const [dragOverId, setDragOverId] = useState<number>();
+    const [rootDropActive, setRootDropActive] = useState<boolean>(false);
 
     const isTokenExpired = (): boolean => {
         const token = localStorage.getItem("token");
@@ -161,19 +166,41 @@ const NotesPage = () => {
     };
 
     const createFolder = async () => {
+        const name = inputFolderName.trim();
+        if (name === "") return;
         try {
-            await FolderService.create(inputFolderName, selectedFolder);
-            fetchFolders();
-        } catch (err) {
-            console.error("Error: ", err);
-        }
-
-        try {
-            await FolderService.getAll();
+            await FolderService.create(name, selectedFolder);
+            await fetchFolders();
+            if (selectedFolder !== undefined && !openFolders.includes(selectedFolder)) {
+                setOpenFolders([...openFolders, selectedFolder]);
+            }
         } catch (err) {
             console.error("Error: ", err);
         }
         setInputFolderName("");
+    };
+
+    const toggleOpenFolder = (folderId: number) => {
+        setOpenFolders((prev) =>
+            prev.includes(folderId)
+                ? prev.filter((id) => id !== folderId)
+                : [...prev, folderId],
+        );
+    };
+
+    const handleDropOnRoot = async () => {
+        const item = dragging;
+        setDragging(undefined);
+        setRootDropActive(false);
+        if (item?.type !== "folder") return;
+        const folder = folders.find((f) => f.id === item.id);
+        if (!folder || folder.parentId == null) return;
+        try {
+            await FolderService.update(folder.id, folder.name, null);
+            fetchFolders();
+        } catch (err) {
+            console.error("Error: ", err);
+        }
     };
 
     const toggleLeftBar = () => {
@@ -215,9 +242,14 @@ const NotesPage = () => {
         }
     }, [tempTitle, tempContent, title, content]);
 
+    const openNoteId = openNote?.id;
     useEffect(() => {
-        if (openNote && window.innerWidth <= 1000) toggleLeftBar();
-    }, [openNote]);
+        if (openNoteId !== undefined && window.innerWidth <= 1000) {
+            setLeftBarOpen(false);
+        }
+    }, [openNoteId]);
+
+    const selectedFolderName = folders.find((f) => f.id === selectedFolder)?.name;
 
     if (loading) return "Loading...";
     return (
@@ -229,42 +261,86 @@ const NotesPage = () => {
                     handleDeleteFolder={handleDeleteFolder}
                 />
             )}
-            <div
-                className="notes-page-left-bar-burger-menu"
+            <button
+                className="icon-button notes-page-burger"
                 onClick={toggleLeftBar}
+                aria-label="Toggle sidebar"
+                title="Toggle sidebar"
+                aria-expanded={leftBarOpen}
+                aria-controls="sidebar"
             >
                 <IoMenu />
-            </div>
-            <div
-                className={`notes-page-left-bar-wrapper ${leftBarOpen ? "" : "closed"}`}
+            </button>
+            <aside
+                id="sidebar"
+                className={`sidebar ${leftBarOpen ? "" : "closed"}`}
             >
-                <div className="notes-page-create-folder-wrapper">
+                <header className="sidebar-toolbar">
                     <input
                         value={inputFolderName}
                         onChange={(e) => setInputFolderName(e.target.value)}
-                        placeholder="Mappe..."
+                        placeholder={
+                            selectedFolderName
+                                ? `New folder in "${selectedFolderName}"…`
+                                : "New folder…"
+                        }
+                        aria-label="Folder name"
                         onKeyDown={(e) => {
                             if (e.key === "Enter") {
                                 createFolder();
                             }
                         }}
                     />
-                    <button onClick={createFolder}>
+                    <button
+                        className="icon-button"
+                        onClick={createFolder}
+                        aria-label="Create folder"
+                        title="Create folder"
+                    >
                         <MdCreateNewFolder />
                     </button>
                     {selectedFolder !== undefined && (
-                        <button onClick={() => setSelectedFolder(undefined)}>
+                        <button
+                            className="icon-button"
+                            onClick={() => setSelectedFolder(undefined)}
+                            aria-label="Deselect folder"
+                            title="Deselect folder"
+                        >
                             <MdDeselect />
                         </button>
                     )}
                     {selectedFolder !== undefined && (
-                        <button onClick={() => setModalOpen(true)}>
+                        <button
+                            className="icon-button"
+                            onClick={() => setModalOpen(true)}
+                            aria-label="Delete folder"
+                            title="Delete folder"
+                        >
                             <MdDelete />
                         </button>
                     )}
-                </div>
-                <div className="notes-page-note-list">
-                    <div>
+                </header>
+                <section className="sidebar-section sidebar-notes" aria-labelledby="sidebar-notes-label">
+                    <h2 id="sidebar-notes-label" className="sidebar-label">
+                        Notes
+                    </h2>
+                    <div className="sidebar-scroll">
+                        {dragging?.type === "folder" && (
+                            <div
+                                className={`root-drop-zone ${rootDropActive ? "is-drop-target" : ""}`}
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                    setRootDropActive(true);
+                                }}
+                                onDragLeave={() => setRootDropActive(false)}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    handleDropOnRoot();
+                                }}
+                            >
+                                Move to top level
+                            </div>
+                        )}
                         {folders.length > 0 || notes.length > 0 ? (
                             <FolderTree
                                 parentId={null}
@@ -272,27 +348,39 @@ const NotesPage = () => {
                                 folders={folders}
                                 selectedFolder={selectedFolder}
                                 setSelectedFolder={setSelectedFolder}
+                                openNoteId={openNoteId}
+                                openFolders={openFolders}
+                                toggleOpen={toggleOpenFolder}
+                                dragging={dragging}
+                                setDragging={setDragging}
+                                dragOverId={dragOverId}
+                                setDragOverId={setDragOverId}
                                 fetchNotes={fetchNotes}
                                 fetchFolders={fetchFolders}
                                 handleOpenNote={handleOpenNote}
                             />
                         ) : (
-                            <div>No notes!</div>
+                            <p className="sidebar-empty">
+                                No notes yet — start typing in the editor to
+                                create one.
+                            </p>
                         )}
                     </div>
-                </div>
-                <div className="notes-page-todo-list">
+                </section>
+                <section className="sidebar-section sidebar-todos">
                     <Todos />
-                </div>
-                <button
-                    onClick={logout}
-                    className="notes-page-logout-button"
-                    aria-label="Log out"
-                    title="Log out"
-                >
-                    <MdLogout />
-                </button>
-            </div>
+                </section>
+                <footer className="sidebar-footer">
+                    <button
+                        onClick={logout}
+                        className="icon-button"
+                        aria-label="Log out"
+                        title="Log out"
+                    >
+                        <MdLogout />
+                    </button>
+                </footer>
+            </aside>
             <TipTapEditor
                 content={content}
                 setContent={setContent}
@@ -306,6 +394,8 @@ const NotesPage = () => {
             />
             <div
                 className={`notes-page-notification-wrapper ${notificationType} ${notificationExit ? "exit" : ""}`}
+                role="status"
+                aria-live="polite"
             >
                 <label>{notificationText}</label>
             </div>
