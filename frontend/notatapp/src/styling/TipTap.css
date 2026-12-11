@@ -112,9 +112,15 @@
     box-shadow: var(--shadow-hover);
 }
 
-.tiptap-toolbar button:active {
+.tiptap-toolbar button:active,
+.tiptap-toolbar button[aria-pressed="true"] {
     transform: translate(2px, 2px);
     box-shadow: none;
+}
+
+/* Active formatting stays pressed; a tint keeps it visible without motion */
+.tiptap-toolbar button[aria-pressed="true"] {
+    background: var(--color-background);
 }
 
 .editor-wrapper {

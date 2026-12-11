@@ -128,6 +128,25 @@ const TipTapEditor: React.FC<Props> = ({
         }),
     });
 
+    const formatState = useEditorState({
+        editor,
+        selector: ({ editor }) => ({
+            bold: editor?.isActive("bold") ?? false,
+            italic: editor?.isActive("italic") ?? false,
+            underline: editor?.isActive("underline") ?? false,
+            strike: editor?.isActive("strike") ?? false,
+            heading1: editor?.isActive("heading", { level: 1 }) ?? false,
+            heading2: editor?.isActive("heading", { level: 2 }) ?? false,
+            bulletList: editor?.isActive("bulletList") ?? false,
+            orderedList: editor?.isActive("orderedList") ?? false,
+            taskList: editor?.isActive("taskList") ?? false,
+            codeBlock: editor?.isActive("codeBlock") ?? false,
+            alignLeft: editor?.isActive({ textAlign: "left" }) ?? false,
+            alignCenter: editor?.isActive({ textAlign: "center" }) ?? false,
+            alignRight: editor?.isActive({ textAlign: "right" }) ?? false,
+        }),
+    });
+
     const editorRef = useRef<HTMLDivElement>(null);
     const tablePopupRef = useRef<HTMLDivElement>(null);
     const tablePopupAnchorRef = useRef<HTMLDivElement>(null);
@@ -251,16 +270,25 @@ const TipTapEditor: React.FC<Props> = ({
             </div>
             <div className="tiptap-toolbar">
                 <button
+                    aria-pressed={formatState?.bold ?? false}
+                    aria-label="Bold"
+                    title="Bold"
                     onClick={() => editor.chain().focus().toggleBold().run()}
                 >
                     B
                 </button>
                 <button
+                    aria-pressed={formatState?.italic ?? false}
+                    aria-label="Italic"
+                    title="Italic"
                     onClick={() => editor.chain().focus().toggleItalic().run()}
                 >
                     I
                 </button>
                 <button
+                    aria-pressed={formatState?.underline ?? false}
+                    aria-label="Underline"
+                    title="Underline"
                     onClick={() =>
                         editor.chain().focus().toggleUnderline().run()
                     }
@@ -268,12 +296,18 @@ const TipTapEditor: React.FC<Props> = ({
                     U
                 </button>
                 <button
+                    aria-pressed={formatState?.strike ?? false}
+                    aria-label="Strikethrough"
+                    title="Strikethrough"
                     onClick={() => editor.chain().focus().toggleStrike().run()}
                 >
                     S
                 </button>
 
                 <button
+                    aria-pressed={formatState?.heading1 ?? false}
+                    aria-label="Heading 1"
+                    title="Heading 1"
                     onClick={() =>
                         editor.chain().focus().toggleHeading({ level: 1 }).run()
                     }
@@ -281,6 +315,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <LuHeading1 />
                 </button>
                 <button
+                    aria-pressed={formatState?.heading2 ?? false}
+                    aria-label="Heading 2"
+                    title="Heading 2"
                     onClick={() =>
                         editor.chain().focus().toggleHeading({ level: 2 }).run()
                     }
@@ -289,6 +326,9 @@ const TipTapEditor: React.FC<Props> = ({
                 </button>
 
                 <button
+                    aria-pressed={formatState?.bulletList ?? false}
+                    aria-label="Bullet list"
+                    title="Bullet list"
                     onClick={() =>
                         editor.chain().focus().toggleBulletList().run()
                     }
@@ -296,6 +336,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <FaListUl />
                 </button>
                 <button
+                    aria-pressed={formatState?.orderedList ?? false}
+                    aria-label="Numbered list"
+                    title="Numbered list"
                     onClick={() =>
                         editor.chain().focus().toggleOrderedList().run()
                     }
@@ -303,6 +346,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <FaListOl />
                 </button>
                 <button
+                    aria-pressed={formatState?.taskList ?? false}
+                    aria-label="Checklist"
+                    title="Checklist"
                     onClick={() =>
                         editor.chain().focus().toggleTaskList().run()
                     }
@@ -311,6 +357,9 @@ const TipTapEditor: React.FC<Props> = ({
                 </button>
 
                 <button
+                    aria-pressed={formatState?.codeBlock ?? false}
+                    aria-label="Code block"
+                    title="Code block"
                     onClick={() =>
                         editor.chain().focus().toggleCodeBlock().run()
                     }
@@ -410,6 +459,9 @@ const TipTapEditor: React.FC<Props> = ({
                     </div>
                 </div>
                 <button
+                    aria-pressed={formatState?.alignLeft ?? false}
+                    aria-label="Align left"
+                    title="Align left"
                     onClick={() =>
                         editor.chain().focus().setTextAlign("left").run()
                     }
@@ -417,6 +469,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <CiTextAlignLeft />
                 </button>
                 <button
+                    aria-pressed={formatState?.alignCenter ?? false}
+                    aria-label="Align center"
+                    title="Align center"
                     onClick={() =>
                         editor.chain().focus().setTextAlign("center").run()
                     }
@@ -424,6 +479,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <CiTextAlignCenter />
                 </button>
                 <button
+                    aria-pressed={formatState?.alignRight ?? false}
+                    aria-label="Align right"
+                    title="Align right"
                     onClick={() =>
                         editor.chain().focus().setTextAlign("right").run()
                     }
