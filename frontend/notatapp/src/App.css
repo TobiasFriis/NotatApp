@@ -1,3 +1,9 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 html,
 body,
 #root {
@@ -8,14 +14,15 @@ body,
         "Roboto Mono", Menlo, Monaco, Consolas, monospace;
 }
 
-button {
-    box-shadow: rgba(0, 0, 0, 0.45) 0px 2.95px 2.6px;
+button,
+input {
+    font: inherit;
+    color: inherit;
 }
 
-@media (prefers-color-scheme: dark) {
-    button {
-        box-shadow: rgba(255, 255, 255, 0.15) 0px 0.95px 2.6px;
-    }
+input:focus-visible {
+    outline: none;
+    border-color: var(--color-link);
 }
 
 a {
@@ -23,6 +30,29 @@ a {
 }
 
 :root {
+    color-scheme: light dark;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --radius: 6px;
+    --radius-panel: 12px;
+    --border-width: 2px;
+    --control-height: 40px;
+    --font-sm: 13px;
+    --font-md: 14px;
+    --font-lg: 16px;
+    --shadow-color: var(--color-border);
+    --shadow: 3px 3px 0 var(--shadow-color);
+    --shadow-hover: 4px 4px 0 var(--shadow-color);
+    --shadow-panel: 6px 6px 0 var(--shadow-color);
+    --color-danger: #c62828;
+    --color-danger-text: #ffffff;
+    --color-selected-bg: var(--color-button-submit-bg);
+    --color-selected-text: #111416;
+
     /* Farger for lys tema */
     --color-background: #ffffff;
     --color-primary-text: #111416;
@@ -53,5 +83,100 @@ a {
         --color-text-area: #1e1e1e;
         --color-drag-handle-bg: #444444;
         --color-drag-handle-text: #e0e0e0;
+        --shadow-color: #000000;
+        --color-danger: #e5534b;
+    }
+}
+
+/* Shared button language: ink border, hard offset shadow, lift on hover, press on click */
+.icon-button,
+.btn {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    background: var(--color-left-bar);
+    color: var(--color-primary-text);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.icon-button {
+    inline-size: var(--control-height);
+    block-size: var(--control-height);
+    padding: 0;
+    font-size: 20px;
+}
+
+.btn {
+    min-block-size: var(--control-height);
+    padding: 0 var(--space-4);
+    font-size: var(--font-md);
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: var(--color-button-submit-bg);
+    color: var(--color-selected-text);
+}
+
+.btn-danger {
+    background: var(--color-danger);
+    color: var(--color-danger-text);
+}
+
+.icon-button:hover,
+.icon-button:focus-visible,
+.btn:hover,
+.btn:focus-visible {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hover);
+}
+
+.icon-button:active,
+.btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+.icon-button:disabled,
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+:focus-visible {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hover);
+}
+
+.icon-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icon-button,
+    .icon-button:hover,
+    .icon-button:focus-visible,
+    .icon-button:active,
+    .btn,
+    .btn:hover,
+    .btn:focus-visible,
+    .btn:active {
+        transition: none;
+        transform: none;
     }
 }

@@ -20,18 +20,14 @@
     width: 100%;
     max-width: 26rem;
     padding: 2rem 1.75rem;
-    border-radius: 16px;
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
     display: flex;
     flex-direction: column;
     gap: 1.75rem;
     text-align: center;
     font-size: 1rem;
-}
-@media (prefers-color-scheme: dark){
-    .login-page-form-wrapper{
-        box-shadow: rgba(255, 255, 255, 0.1) 0px 3px 8px;
-    }
 }
 
 .login-page-form-wrapper h1{
@@ -42,6 +38,7 @@
 .login-page-email-wrapper,
 .login-page-password-wrapper{
     position: relative;
+    isolation: isolate;
     width: 100%;
     text-align: left;
 }
@@ -57,29 +54,36 @@
     line-height: 1;
     background-color: var(--color-background);
     pointer-events: none;
+    /* Keep the label above the input, including its focus border */
+    z-index: 1;
 }
 
 .login-page-email-input,
 .login-page-password-input{
     box-sizing: border-box;
+    position: relative;
+    z-index: 0;
     display: block;
     width: 100%;
     min-height: 3rem;
+    outline: none;
     padding: 0.75rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
     background-color: var(--color-background);
     color: var(--color-secondary-text);
     /* 16px or larger stops iOS from zooming in on focus */
     font-size: 1rem;
     font-family: inherit;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.2s ease;
 }
 .login-page-email-input:focus,
-.login-page-password-input:focus{
+.login-page-email-input:focus-visible,
+.login-page-password-input:focus,
+.login-page-password-input:focus-visible{
     outline: none;
-    border-color: #646cff;
-    box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.25);
+    box-shadow: none;
+    border-color: var(--color-link);
 }
 
 .login-page-form-wrapper a{
@@ -91,25 +95,8 @@
 .login-page-submit-button{
     width: 100%;
     min-height: 3rem;
-    padding: 0.75rem 1rem;
-    border: 0;
-    border-radius: 12px;
-    cursor: pointer;
-    background-color: var(--color-button-submit-bg);
-    color: var(--color-button-submit-text);
     font-size: 1.05rem;
-    font-weight: 600;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.15s ease, filter 0.15s ease;
-}
-.login-page-submit-button:active{
-    transform: scale(0.98);
-    filter: brightness(0.95);
-}
-@media (hover: hover){
-    .login-page-submit-button:hover{
-        transform: scale(1.02);
-    }
 }
 
 /* Phones: drop the card look and use the full width */
@@ -120,6 +107,7 @@
     }
     .login-page-form-wrapper{
         padding: 0;
+        border: none;
         box-shadow: none;
     }
 }

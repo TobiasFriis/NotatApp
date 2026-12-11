@@ -1,4 +1,4 @@
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, useEditorState, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
@@ -25,10 +25,13 @@ import {
     TbTableDashed,
     TbTablePlus,
     TbTableRow,
+    TbRowRemove,
+    TbColumnRemove,
+    TbTableMinus,
 } from "react-icons/tb";
 
 import "../styling/TipTap.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Note } from "../types/Note";
 import DeleteNoteModal from "./DeleteNoteModal";
 import { TabIndent } from "./TabIndent";
@@ -114,7 +117,83 @@ const TipTapEditor: React.FC<Props> = ({
         },
     });
 
+    const tableState = useEditorState({
+        editor,
+        selector: ({ editor }) => ({
+            canAddRow: editor?.can().addRowAfter() ?? false,
+            canAddColumn: editor?.can().addColumnAfter() ?? false,
+            canDeleteRow: editor?.can().deleteRow() ?? false,
+            canDeleteColumn: editor?.can().deleteColumn() ?? false,
+            canDeleteTable: editor?.can().deleteTable() ?? false,
+        }),
+    });
+
+    const formatState = useEditorState({
+        editor,
+        selector: ({ editor }) => ({
+            bold: editor?.isActive("bold") ?? false,
+            italic: editor?.isActive("italic") ?? false,
+            underline: editor?.isActive("underline") ?? false,
+            strike: editor?.isActive("strike") ?? false,
+            heading1: editor?.isActive("heading", { level: 1 }) ?? false,
+            heading2: editor?.isActive("heading", { level: 2 }) ?? false,
+            bulletList: editor?.isActive("bulletList") ?? false,
+            orderedList: editor?.isActive("orderedList") ?? false,
+            taskList: editor?.isActive("taskList") ?? false,
+            codeBlock: editor?.isActive("codeBlock") ?? false,
+            alignLeft: editor?.isActive({ textAlign: "left" }) ?? false,
+            alignCenter: editor?.isActive({ textAlign: "center" }) ?? false,
+            alignRight: editor?.isActive({ textAlign: "right" }) ?? false,
+        }),
+    });
+
     const editorRef = useRef<HTMLDivElement>(null);
+    const tablePopupRef = useRef<HTMLDivElement>(null);
+    const tablePopupAnchorRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const popup = tablePopupRef.current;
+        if (!tablePopupOpen || !popup) return;
+
+        // Keep the centered popup inside the viewport on narrow screens
+        const edgeMargin = 16;
+        const clampToViewport = () => {
+            popup.style.setProperty("--popup-shift", "0px");
+            const rect = popup.getBoundingClientRect();
+            let shift = 0;
+            if (rect.right > window.innerWidth - edgeMargin) {
+                shift = window.innerWidth - edgeMargin - rect.right;
+            }
+            if (rect.left + shift < edgeMargin) {
+                shift = edgeMargin - rect.left;
+            }
+            popup.style.setProperty("--popup-shift", `${shift}px`);
+        };
+
+        clampToViewport();
+        window.addEventListener("resize", clampToViewport);
+        return () => window.removeEventListener("resize", clampToViewport);
+    }, [tablePopupOpen]);
+
+    useEffect(() => {
+        if (!tablePopupOpen) return;
+
+        const handlePointerDown = (e: PointerEvent) => {
+            if (!tablePopupAnchorRef.current?.contains(e.target as Node)) {
+                setTablePopupOpen(false);
+            }
+        };
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setTablePopupOpen(false);
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [tablePopupOpen]);
 
     const toggleTablePopup = () => {
         setTablePopupOpen(!tablePopupOpen);
@@ -172,14 +251,18 @@ const TipTapEditor: React.FC<Props> = ({
                 />
                 <button
                     onClick={handleCloseNote}
-                    className="tiptap-close-button"
+                    className="icon-button tiptap-close-button"
+                    aria-label="Close note"
+                    title="Close note"
                 >
                     <AiOutlineCloseSquare />
                 </button>
                 {openNote && (
                     <button
                         onClick={() => setDeleteModalOpen(true)}
-                        className="tiptap-delete-button"
+                        className="icon-button tiptap-delete-button"
+                    aria-label="Delete note"
+                    title="Delete note"
                     >
                         <MdDelete />
                     </button>
@@ -187,16 +270,25 @@ const TipTapEditor: React.FC<Props> = ({
             </div>
             <div className="tiptap-toolbar">
                 <button
+                    aria-pressed={formatState?.bold ?? false}
+                    aria-label="Bold"
+                    title="Bold"
                     onClick={() => editor.chain().focus().toggleBold().run()}
                 >
                     B
                 </button>
                 <button
+                    aria-pressed={formatState?.italic ?? false}
+                    aria-label="Italic"
+                    title="Italic"
                     onClick={() => editor.chain().focus().toggleItalic().run()}
                 >
                     I
                 </button>
                 <button
+                    aria-pressed={formatState?.underline ?? false}
+                    aria-label="Underline"
+                    title="Underline"
                     onClick={() =>
                         editor.chain().focus().toggleUnderline().run()
                     }
@@ -204,12 +296,18 @@ const TipTapEditor: React.FC<Props> = ({
                     U
                 </button>
                 <button
+                    aria-pressed={formatState?.strike ?? false}
+                    aria-label="Strikethrough"
+                    title="Strikethrough"
                     onClick={() => editor.chain().focus().toggleStrike().run()}
                 >
                     S
                 </button>
 
                 <button
+                    aria-pressed={formatState?.heading1 ?? false}
+                    aria-label="Heading 1"
+                    title="Heading 1"
                     onClick={() =>
                         editor.chain().focus().toggleHeading({ level: 1 }).run()
                     }
@@ -217,6 +315,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <LuHeading1 />
                 </button>
                 <button
+                    aria-pressed={formatState?.heading2 ?? false}
+                    aria-label="Heading 2"
+                    title="Heading 2"
                     onClick={() =>
                         editor.chain().focus().toggleHeading({ level: 2 }).run()
                     }
@@ -225,6 +326,9 @@ const TipTapEditor: React.FC<Props> = ({
                 </button>
 
                 <button
+                    aria-pressed={formatState?.bulletList ?? false}
+                    aria-label="Bullet list"
+                    title="Bullet list"
                     onClick={() =>
                         editor.chain().focus().toggleBulletList().run()
                     }
@@ -232,6 +336,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <FaListUl />
                 </button>
                 <button
+                    aria-pressed={formatState?.orderedList ?? false}
+                    aria-label="Numbered list"
+                    title="Numbered list"
                     onClick={() =>
                         editor.chain().focus().toggleOrderedList().run()
                     }
@@ -239,6 +346,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <FaListOl />
                 </button>
                 <button
+                    aria-pressed={formatState?.taskList ?? false}
+                    aria-label="Checklist"
+                    title="Checklist"
                     onClick={() =>
                         editor.chain().focus().toggleTaskList().run()
                     }
@@ -247,32 +357,111 @@ const TipTapEditor: React.FC<Props> = ({
                 </button>
 
                 <button
+                    aria-pressed={formatState?.codeBlock ?? false}
+                    aria-label="Code block"
+                    title="Code block"
                     onClick={() =>
                         editor.chain().focus().toggleCodeBlock().run()
                     }
                 >
                     <FaCode />
                 </button>
-                <div style={{ position: "relative" }}>
-                    <button onClick={toggleTablePopup}>
+                <div className="table-popup-anchor" ref={tablePopupAnchorRef}>
+                    <button
+                        onClick={toggleTablePopup}
+                        className={tablePopupOpen ? "is-active" : undefined}
+                        aria-label="Table"
+                        title="Table"
+                        aria-haspopup="true"
+                        aria-expanded={tablePopupOpen}
+                    >
                         <TbTableDashed />
                     </button>
                     <div
-                        style={{ display: tablePopupOpen ? "block" : "none" }}
+                        ref={tablePopupRef}
+                        style={{ display: tablePopupOpen ? "flex" : "none" }}
                         className="table-popup"
+                        role="toolbar"
+                        aria-label="Table actions"
                     >
-                        <button>
-                            <TbTablePlus />
-                        </button>
-                        <button>
-                            <TbTableRow />
-                        </button>
-                        <button>
-                            <TbTableColumn />
-                        </button>
+                        <div className="table-popup-group">
+                            <button
+                                aria-label="Insert table"
+                                title="Insert table"
+                                onClick={() => {
+                                    editor
+                                        .chain()
+                                        .focus()
+                                        .insertTable({
+                                            rows: 3,
+                                            cols: 3,
+                                            withHeaderRow: true,
+                                        })
+                                        .run();
+                                    setTablePopupOpen(false);
+                                }}
+                            >
+                                <TbTablePlus />
+                            </button>
+                            <button
+                                aria-label="Add row"
+                                title="Add row"
+                                disabled={!tableState?.canAddRow}
+                                onClick={() =>
+                                    editor.chain().focus().addRowAfter().run()
+                                }
+                            >
+                                <TbTableRow />
+                            </button>
+                            <button
+                                aria-label="Add column"
+                                title="Add column"
+                                disabled={!tableState?.canAddColumn}
+                                onClick={() =>
+                                    editor.chain().focus().addColumnAfter().run()
+                                }
+                            >
+                                <TbTableColumn />
+                            </button>
+                        </div>
+                        <div className="table-popup-group table-popup-group--remove">
+                            <button
+                                aria-label="Delete row"
+                                title="Delete row"
+                                disabled={!tableState?.canDeleteRow}
+                                onClick={() =>
+                                    editor.chain().focus().deleteRow().run()
+                                }
+                            >
+                                <TbRowRemove />
+                            </button>
+                            <button
+                                aria-label="Delete column"
+                                title="Delete column"
+                                disabled={!tableState?.canDeleteColumn}
+                                onClick={() =>
+                                    editor.chain().focus().deleteColumn().run()
+                                }
+                            >
+                                <TbColumnRemove />
+                            </button>
+                            <button
+                                aria-label="Delete table"
+                                title="Delete table"
+                                disabled={!tableState?.canDeleteTable}
+                                onClick={() =>
+                                    editor.chain().focus().deleteTable().run()
+                                }
+                            >
+                                <TbTableMinus />
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <button
+                    aria-pressed={formatState?.alignLeft ?? false}
+                    aria-label="Align left"
+                    title="Align left"
                     onClick={() =>
                         editor.chain().focus().setTextAlign("left").run()
                     }
@@ -280,6 +469,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <CiTextAlignLeft />
                 </button>
                 <button
+                    aria-pressed={formatState?.alignCenter ?? false}
+                    aria-label="Align center"
+                    title="Align center"
                     onClick={() =>
                         editor.chain().focus().setTextAlign("center").run()
                     }
@@ -287,6 +479,9 @@ const TipTapEditor: React.FC<Props> = ({
                     <CiTextAlignCenter />
                 </button>
                 <button
+                    aria-pressed={formatState?.alignRight ?? false}
+                    aria-label="Align right"
+                    title="Align right"
                     onClick={() =>
                         editor.chain().focus().setTextAlign("right").run()
                     }

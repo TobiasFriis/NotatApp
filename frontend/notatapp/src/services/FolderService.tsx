@@ -5,7 +5,6 @@ const BASE_URL = `${API_URL}/folders`;
 
 export const FolderService = {
   create: async (name: string, parentId?: number): Promise<Folder> => {
-    console.log(parentId);
     const response = await fetch(`${BASE_URL}/create`, {
       method: "POST",
       headers: {
@@ -40,9 +39,8 @@ export const FolderService = {
   update: async (
     folderId: number,
     name: string,
-    parentId?: number,
+    parentId: number | null,
   ): Promise<Folder> => {
-    console.log(folderId, name, parentId);
     const response = await fetch(`${BASE_URL}/update`, {
       method: "POST",
       headers: {

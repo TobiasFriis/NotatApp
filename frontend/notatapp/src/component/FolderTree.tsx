@@ -1,12 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
 import type { Note } from "../types/Note";
 import type { Folder } from "../types/Folder";
 import { NoteService } from "../services/NoteService";
 import { FolderService } from "../services/FolderService";
+import {
+    MdChevronRight,
+    MdDescription,
+    MdExpandMore,
+    MdFolder,
+    MdFolderOpen,
+} from "react-icons/md";
 
-import noteIcon from "../assets/note.png";
-import folderIcon from "../assets/folder.png";
-import folderOpenIcon from "../assets/open-folder.png";
+export type DragItem = { type: "note" | "folder"; id: number };
 
 type FolderTreeProps = {
     parentId: number | null;
@@ -14,138 +19,208 @@ type FolderTreeProps = {
     folders: Folder[];
     selectedFolder: number | undefined;
     setSelectedFolder: (folderId: number | undefined) => void;
+    openNoteId: number | undefined;
+    openFolders: number[];
+    toggleOpen: (folderId: number) => void;
+    dragging: DragItem | undefined;
+    setDragging: (item: DragItem | undefined) => void;
+    dragOverId: number | undefined;
+    setDragOverId: (folderId: number | undefined) => void;
     fetchNotes: () => void;
     fetchFolders: () => void;
     handleOpenNote: (note: Note) => void;
 };
 
-const FolderTree: React.FC<FolderTreeProps> = ({
-    parentId,
-    notes,
-    folders,
-    selectedFolder,
-    setSelectedFolder,
-    fetchNotes,
-    fetchFolders,
-    handleOpenNote,
-}) => {
-    const [openFolders, setOpenFolders] = useState<number[]>([]);
+// True when candidateId is ancestorId itself or lies somewhere below it
+const isDescendant = (
+    folders: Folder[],
+    ancestorId: number,
+    candidateId: number,
+): boolean => {
+    let current: number | null | undefined = candidateId;
+    while (current !== null && current !== undefined) {
+        if (current === ancestorId) return true;
+        current = folders.find((f) => f.id === current)?.parentId;
+    }
+    return false;
+};
 
-    const toggleFolder = (folderId: number) => {
-        if (selectedFolder === undefined && openFolders.includes(folderId)) {
-            setSelectedFolder(folderId);
-        } else {
-            if (selectedFolder === folderId && openFolders.includes(folderId)) {
-                setSelectedFolder(undefined);
+const FolderTree: React.FC<FolderTreeProps> = (props) => {
+    const {
+        parentId,
+        notes,
+        folders,
+        selectedFolder,
+        setSelectedFolder,
+        openNoteId,
+        openFolders,
+        toggleOpen,
+        dragging,
+        setDragging,
+        dragOverId,
+        setDragOverId,
+        fetchNotes,
+        fetchFolders,
+        handleOpenNote,
+    } = props;
+
+    const childFolders = folders.filter(
+        (f) => (f.parentId ?? null) === parentId,
+    );
+    const childNotes = notes.filter((n) => (n.folderId ?? null) === parentId);
+    if (
+        parentId !== null &&
+        childFolders.length === 0 &&
+        childNotes.length === 0
+    )
+        return null;
+
+    const canDropInto = (folderId: number) => {
+        if (!dragging) return false;
+        if (dragging.type === "note") {
+            return (
+                notes.find((n) => n.id === dragging.id)?.folderId !== folderId
+            );
+        }
+        return !isDescendant(folders, dragging.id, folderId);
+    };
+
+    const handleDrop = async (folder: Folder) => {
+        const item = dragging;
+        setDragging(undefined);
+        setDragOverId(undefined);
+        if (!item || !canDropInto(folder.id)) return;
+
+        try {
+            if (item.type === "note") {
+                await NoteService.update(
+                    item.id,
+                    undefined,
+                    undefined,
+                    folder.id,
+                );
+                fetchNotes();
             } else {
-                setSelectedFolder(folderId);
+                const dragged = folders.find((f) => f.id === item.id);
+                if (!dragged) return;
+                await FolderService.update(dragged.id, dragged.name, folder.id);
+                fetchFolders();
             }
-            setOpenFolders((prev) => {
-                if (prev.includes(folderId)) {
-                    return prev.filter((id) => id !== folderId);
-                } else {
-                    return [...prev, folderId];
-                }
-            });
+        } catch (err) {
+            console.error("Error: ", err);
         }
     };
-    const closeFolder = (folderId: number) => {
-        setOpenFolders((prev) => prev.filter((id) => id !== folderId));
-        setSelectedFolder(undefined);
-    };
-
-    const childFolders = folders.filter((f) => f.parentId === parentId);
-    const childNotes = notes.filter((n) => n.folderId === parentId);
-    if (childFolders.length === 0 && childNotes.length === 0) return null;
 
     return (
-        <ul className="notes-page-note-list-ul">
-            {childFolders.map((folder) => (
-                <div>
-                    <li
-                        key={`folder-${folder.id}`}
-                        className={`notes-page-note-list-folder ${selectedFolder === folder.id ? "selected" : ""}`}
-                        onClick={() => toggleFolder(folder.id)}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={async (e) => {
-                            e.preventDefault();
-                            const folderId = e.dataTransfer.getData("folderId");
-                            const folderName =
-                                e.dataTransfer.getData("folderName");
-                            const noteId = e.dataTransfer.getData("noteId");
-                            if (Number(folderId) === folder.id) return;
-                            if (noteId) {
-                                await NoteService.update(
-                                    Number(noteId),
-                                    undefined,
-                                    undefined,
-                                    folder.id,
+        <ul className={parentId === null ? "tree" : "tree tree-nested"}>
+            {childFolders.map((folder) => {
+                const isOpen = openFolders.includes(folder.id);
+                const isSelected = selectedFolder === folder.id;
+                return (
+                    <li key={`folder-${folder.id}`}>
+                        <div
+                            className={`tree-row ${isSelected ? "is-selected" : ""} ${dragOverId === folder.id ? "is-drop-target" : ""}`}
+                            draggable={true}
+                            onDragStart={(e) => {
+                                e.stopPropagation();
+                                e.dataTransfer.effectAllowed = "move";
+                                // Defer: changing the DOM during dragstart can cancel the drag
+                                setTimeout(() =>
+                                    setDragging({
+                                        type: "folder",
+                                        id: folder.id,
+                                    }),
                                 );
-                                fetchNotes();
-                            }
-                            if (folderId) {
-                                try {
-                                    await FolderService.update(
-                                        Number(folderId),
-                                        folderName,
-                                        folder.id,
-                                    );
-                                    fetchFolders();
-                                } catch (err) {
-                                    console.error("Error: ", err);
+                            }}
+                            onDragEnd={() => {
+                                setDragging(undefined);
+                                setDragOverId(undefined);
+                            }}
+                            onDragOver={(e) => {
+                                if (!canDropInto(folder.id)) return;
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (dragOverId !== folder.id)
+                                    setDragOverId(folder.id);
+                            }}
+                            onDragLeave={(e) => {
+                                if (
+                                    e.currentTarget.contains(
+                                        e.relatedTarget as Node,
+                                    )
+                                )
+                                    return;
+                                if (dragOverId === folder.id)
+                                    setDragOverId(undefined);
+                            }}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleDrop(folder);
+                            }}
+                        >
+                            <button
+                                className="tree-chevron"
+                                aria-label={`${isOpen ? "Collapse" : "Expand"} ${folder.name}`}
+                                aria-expanded={isOpen}
+                                onClick={() => toggleOpen(folder.id)}
+                            >
+                                {isOpen ? (
+                                    <MdExpandMore aria-hidden />
+                                ) : (
+                                    <MdChevronRight aria-hidden />
+                                )}
+                            </button>
+                            <button
+                                className="tree-label"
+                                aria-pressed={isSelected}
+                                onClick={() =>
+                                    setSelectedFolder(
+                                        isSelected ? undefined : folder.id,
+                                    )
                                 }
-                            }
-                        }}
+                            >
+                                {isOpen ? (
+                                    <MdFolderOpen aria-hidden />
+                                ) : (
+                                    <MdFolder aria-hidden />
+                                )}
+                                <span className="tree-title">
+                                    {folder.name}
+                                </span>
+                            </button>
+                        </div>
+                        {isOpen && (
+                            <FolderTree {...props} parentId={folder.id} />
+                        )}
+                    </li>
+                );
+            })}
+            {childNotes.map((note) => (
+                <li key={`note-${note.id}`}>
+                    <button
+                        className="tree-row tree-label"
+                        aria-current={
+                            openNoteId === note.id ? "true" : undefined
+                        }
                         draggable={true}
                         onDragStart={(e) => {
-                            closeFolder(folder.id);
-                            e.dataTransfer.setData(
-                                "folderId",
-                                folder.id.toString(),
+                            e.dataTransfer.effectAllowed = "move";
+                            setTimeout(() =>
+                                setDragging({ type: "note", id: note.id }),
                             );
-                            e.dataTransfer.setData("folderName", folder.name);
                         }}
-                    >
-                        <span className="notes-page-note-list-li-div">
-                            <img
-                                src={
-                                    openFolders.includes(folder.id)
-                                        ? folderOpenIcon
-                                        : folderIcon
-                                }
-                            />
-                            {folder.name}
-                        </span>
-                    </li>
-                    {openFolders.includes(folder.id) && (
-                        <FolderTree
-                            parentId={folder.id}
-                            notes={notes}
-                            folders={folders}
-                            selectedFolder={selectedFolder}
-                            setSelectedFolder={setSelectedFolder}
-                            fetchNotes={fetchNotes}
-                            fetchFolders={fetchFolders}
-                            handleOpenNote={handleOpenNote}
-                        />
-                    )}
-                </div>
-            ))}
-            {childNotes.map((note) => (
-                <li
-                    key={`note-${note.id}`}
-                    draggable={true}
-                    onDragStart={(e) => {
-                        e.dataTransfer.setData("noteId", note.id.toString());
-                    }}
-                >
-                    <span
-                        className="notes-page-note-list-li-div"
+                        onDragEnd={() => {
+                            setDragging(undefined);
+                            setDragOverId(undefined);
+                        }}
                         onClick={() => handleOpenNote(note)}
                     >
-                        <img src={noteIcon} />
-                        {note.title}
-                    </span>
+                        <MdDescription aria-hidden />
+                        <span className="tree-title">
+                            {note.title || "Untitled"}
+                        </span>
+                    </button>
                 </li>
             ))}
         </ul>
