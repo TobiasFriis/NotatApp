@@ -232,14 +232,18 @@ const TipTapEditor: React.FC<Props> = ({
                 />
                 <button
                     onClick={handleCloseNote}
-                    className="tiptap-close-button"
+                    className="icon-button tiptap-close-button"
+                    aria-label="Close note"
+                    title="Close note"
                 >
                     <AiOutlineCloseSquare />
                 </button>
                 {openNote && (
                     <button
                         onClick={() => setDeleteModalOpen(true)}
-                        className="tiptap-delete-button"
+                        className="icon-button tiptap-delete-button"
+                    aria-label="Delete note"
+                    title="Delete note"
                     >
                         <MdDelete />
                     </button>

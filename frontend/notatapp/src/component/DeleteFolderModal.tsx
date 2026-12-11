@@ -19,8 +19,12 @@ const DeleteFolderModal = ({
                 <p>Are you sure you want to delete this folder?</p>
             </Modal.Body>
             <Modal.Footer>
-                <button onClick={onClose}>Cancel</button>
-                <button onClick={handleDeleteFolder}>Delete</button>
+                <button className="btn" onClick={onClose}>
+                    Cancel
+                </button>
+                <button className="btn btn-danger" onClick={handleDeleteFolder}>
+                    Delete
+                </button>
             </Modal.Footer>
         </Modal>
     );

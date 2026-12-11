@@ -55,7 +55,7 @@ const RegisterPage = (() => {
                         onChange={(e) => setPassword(e.target.value)} />
                     </div>
                     <Link to="/login">Already have an account?</Link>
-                    <button type='submit' className='register-page-submit-button'>Register</button>
+                    <button type='submit' className='btn btn-primary register-page-submit-button'>Register</button>
                 </form>
 
         </div>

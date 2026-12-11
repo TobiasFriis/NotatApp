@@ -21,44 +21,18 @@
     flex-wrap: wrap;
 }
 
-.tiptap-title-wrapper button:hover {
-    transform: scale(1.03);
-}
-
 .tiptap-close-button {
     background-color: var(--color-text-area);
-    border: 1px solid var(--color-border);
-    color: var(--color-primary-text);
-    border-radius: 7px;
-    padding: 5px;
-    padding-left: 10px;
-    padding-right: 10px;
-    height: 40px;
-    aspect-ratio: 1/1;
     position: absolute;
-    line-height: 0.5;
     top: -20px;
     right: -20px;
-    cursor: pointer;
-    font-size: 20px;
 }
 
 .tiptap-delete-button {
     background-color: var(--color-text-area);
-    border: 1px solid var(--color-border);
-    color: var(--color-primary-text);
-    border-radius: 7px;
-    padding: 5px;
-    padding-left: 10px;
-    padding-right: 10px;
-    height: 40px;
-    line-height: 0.5;
-    aspect-ratio: 1/1;
     position: absolute;
     top: -20px;
     right: 35px;
-    cursor: pointer;
-    font-size: 20px;
 }
 
 .tiptap-title-input {
@@ -101,7 +75,7 @@
 
 .tiptap-toolbar {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     padding: 15px;
     border-bottom: 0px solid var(--color-border);
     background: var(--color-text-area);
@@ -113,21 +87,34 @@
 }
 
 .tiptap-toolbar button {
-    padding: 8px 10px;
-    min-width: 35px;
-    border: 1px solid var(--color-border);
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: var(--border-width) solid var(--color-border);
     background: var(--color-text-area);
     color: var(--color-primary-text);
     cursor: pointer;
-    border-radius: 10px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
     font-size: 15px;
-    justify-content: center;
-    align-items: center;
-    line-height: 0.5;
+    font-weight: 600;
+    line-height: 1;
+    transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease;
 }
 
-.tiptap-toolbar button:hover {
-    background: var(--color-accent);
+.tiptap-toolbar button:hover,
+.tiptap-toolbar button:focus-visible {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hover);
+}
+
+.tiptap-toolbar button:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
 }
 
 .editor-wrapper {
@@ -161,6 +148,12 @@
     white-space: pre-wrap;
     word-break: break-word;
     overflow-wrap: anywhere;
+}
+
+/* The global :focus-visible ring has the same specificity as .ProseMirror */
+.ProseMirror:focus-visible {
+    outline: none;
+    box-shadow: none;
 }
 
 .editor-wrapper.mobile-fullscreen .ProseMirror {
@@ -284,17 +277,11 @@ div[data-resize-handle] {
 }
 
 .tiptap-toolbar button.is-active {
-    background: var(--color-button-submit-bg);
-    color: var(--color-button-submit-text);
-}
-
-.tiptap-toolbar button:focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 2px;
+    background: var(--color-selected-bg);
+    color: var(--color-selected-text);
 }
 
 .table-popup {
-    --table-popup-danger: #c62828;
     --table-popup-shift: var(--popup-shift, 0px);
 
     position: absolute;
@@ -302,9 +289,9 @@ div[data-resize-handle] {
     left: 50%;
     transform: translateX(calc(-50% + var(--table-popup-shift)));
     background: var(--color-background);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    padding: 8px;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-panel);
+    padding: 10px;
     z-index: 999;
     display: flex;
     flex-direction: row;
@@ -313,8 +300,7 @@ div[data-resize-handle] {
     gap: 8px 12px;
     width: max-content;
     max-width: calc(100vw - 32px);
-    box-sizing: border-box;
-    box-shadow: rgba(0, 0, 0, 0.45) 0px 2.95px 2.6px;
+    box-shadow: var(--shadow-panel);
     animation: table-popup-in 120ms ease-out;
 }
 
@@ -322,13 +308,13 @@ div[data-resize-handle] {
 .table-popup::before {
     content: "";
     position: absolute;
-    top: -6px;
+    top: -7px;
     left: calc(50% - var(--table-popup-shift));
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     background: var(--color-background);
-    border-top: 1px solid var(--color-border);
-    border-left: 1px solid var(--color-border);
+    border-top: var(--border-width) solid var(--color-border);
+    border-left: var(--border-width) solid var(--color-border);
     transform: translateX(-50%) rotate(45deg);
 }
 
@@ -337,7 +323,7 @@ div[data-resize-handle] {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px;
+    gap: 8px;
 }
 
 .table-popup-group--remove {
@@ -346,9 +332,8 @@ div[data-resize-handle] {
 }
 
 .tiptap-toolbar .table-popup-group--remove button:not(:disabled):hover {
-    background: var(--table-popup-danger);
-    border-color: var(--table-popup-danger);
-    color: #ffffff;
+    background: var(--color-danger);
+    color: var(--color-danger-text);
 }
 
 @keyframes table-popup-in {
@@ -356,13 +341,6 @@ div[data-resize-handle] {
         opacity: 0;
         transform: translateX(calc(-50% + var(--table-popup-shift)))
             translateY(-4px);
-    }
-}
-
-@media (prefers-color-scheme: dark) {
-    .table-popup {
-        --table-popup-danger: #e5534b;
-        box-shadow: rgba(255, 255, 255, 0.15) 0px 0.95px 2.6px;
     }
 }
 
@@ -377,15 +355,21 @@ div[data-resize-handle] {
     .table-popup {
         animation: none;
     }
+    .tiptap-toolbar button,
+    .tiptap-toolbar button:hover,
+    .tiptap-toolbar button:focus-visible,
+    .tiptap-toolbar button:active {
+        transition: none;
+        transform: none;
+    }
 }
 
-.tiptap-toolbar button:disabled {
+.tiptap-toolbar button:disabled,
+.tiptap-toolbar button:disabled:hover {
     opacity: 0.4;
     cursor: not-allowed;
-}
-
-.tiptap-toolbar button:disabled:hover {
-    background: var(--color-text-area);
+    transform: none;
+    box-shadow: none;
 }
 
 .ProseMirror .tableWrapper {

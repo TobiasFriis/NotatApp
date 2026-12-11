@@ -15,8 +15,12 @@ const DeleteNoteModal = ({ modalOpen, onClose, handleDeleteNote }: Props) => {
                 <p>Are you sure you want to delete this note?</p>
             </Modal.Body>
             <Modal.Footer>
-                <button onClick={onClose}>Cancel</button>
-                <button onClick={handleDeleteNote}>Delete</button>
+                <button className="btn" onClick={onClose}>
+                    Cancel
+                </button>
+                <button className="btn btn-danger" onClick={handleDeleteNote}>
+                    Delete
+                </button>
             </Modal.Footer>
         </Modal>
     );

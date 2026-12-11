@@ -14,9 +14,12 @@
 
 .modal-content {
     background-color: var(--color-left-bar);
-    border-radius: 15px;
-    padding: 24px;
-    width: 320px;
+    color: var(--color-primary-text);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+    padding: var(--space-6);
+    width: min(320px, calc(100vw - 32px));
 }
 
 .modal-header {
@@ -39,37 +42,5 @@
 .modal-footer {
     display: flex;
     justify-content: flex-end;
-}
-
-.modal-footer button {
-    padding: 8px 16px;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-    margin-left: 8px;
-}
-
-.modal-footer button:first-child {
-    background-color: var(--color-left-bar);
-    color: var(--color-primary-text);
-    border: 2px solid var(--color-border);
-    box-shadow: rgba(0, 0, 0, 0.45) 0px 2.95px 2.6px;
-}
-
-.modal-footer button:last-child {
-    background-color: #f00;
-    color: #fff;
-    border: 2px solid var(--color-border);
-    box-shadow: rgba(0, 0, 0, 0.45) 0px 2.95px 2.6px;
-}
-
-@media (prefers-color-scheme: dark) {
-    .modal-footer button:first-child {
-        box-shadow: rgba(255, 255, 255, 0.15) 0px 0.95px 2.6px;
-    }
-    .modal-footer button:last-child {
-        box-shadow: rgba(255, 255, 255, 0.15) 0px 0.95px 2.6px;
-    }
+    gap: var(--space-3);
 }

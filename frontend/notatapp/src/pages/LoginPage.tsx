@@ -56,7 +56,7 @@ const LoginPage = () => {
                     />
                 </div>
                 <Link to="/register">Register account?</Link>
-                <button type="submit" className="login-page-submit-button">
+                <button type="submit" className="btn btn-primary login-page-submit-button">
                     Login
                 </button>
             </form>
