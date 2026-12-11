@@ -1,4 +1,4 @@
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, useEditorState, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
@@ -25,10 +25,13 @@ import {
     TbTableDashed,
     TbTablePlus,
     TbTableRow,
+    TbRowRemove,
+    TbColumnRemove,
+    TbTableMinus,
 } from "react-icons/tb";
 
 import "../styling/TipTap.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Note } from "../types/Note";
 import DeleteNoteModal from "./DeleteNoteModal";
 import { TabIndent } from "./TabIndent";
@@ -114,7 +117,64 @@ const TipTapEditor: React.FC<Props> = ({
         },
     });
 
+    const tableState = useEditorState({
+        editor,
+        selector: ({ editor }) => ({
+            canAddRow: editor?.can().addRowAfter() ?? false,
+            canAddColumn: editor?.can().addColumnAfter() ?? false,
+            canDeleteRow: editor?.can().deleteRow() ?? false,
+            canDeleteColumn: editor?.can().deleteColumn() ?? false,
+            canDeleteTable: editor?.can().deleteTable() ?? false,
+        }),
+    });
+
     const editorRef = useRef<HTMLDivElement>(null);
+    const tablePopupRef = useRef<HTMLDivElement>(null);
+    const tablePopupAnchorRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const popup = tablePopupRef.current;
+        if (!tablePopupOpen || !popup) return;
+
+        // Keep the centered popup inside the viewport on narrow screens
+        const edgeMargin = 16;
+        const clampToViewport = () => {
+            popup.style.setProperty("--popup-shift", "0px");
+            const rect = popup.getBoundingClientRect();
+            let shift = 0;
+            if (rect.right > window.innerWidth - edgeMargin) {
+                shift = window.innerWidth - edgeMargin - rect.right;
+            }
+            if (rect.left + shift < edgeMargin) {
+                shift = edgeMargin - rect.left;
+            }
+            popup.style.setProperty("--popup-shift", `${shift}px`);
+        };
+
+        clampToViewport();
+        window.addEventListener("resize", clampToViewport);
+        return () => window.removeEventListener("resize", clampToViewport);
+    }, [tablePopupOpen]);
+
+    useEffect(() => {
+        if (!tablePopupOpen) return;
+
+        const handlePointerDown = (e: PointerEvent) => {
+            if (!tablePopupAnchorRef.current?.contains(e.target as Node)) {
+                setTablePopupOpen(false);
+            }
+        };
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setTablePopupOpen(false);
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [tablePopupOpen]);
 
     const toggleTablePopup = () => {
         setTablePopupOpen(!tablePopupOpen);
@@ -253,23 +313,96 @@ const TipTapEditor: React.FC<Props> = ({
                 >
                     <FaCode />
                 </button>
-                <div style={{ position: "relative" }}>
-                    <button onClick={toggleTablePopup}>
+                <div className="table-popup-anchor" ref={tablePopupAnchorRef}>
+                    <button
+                        onClick={toggleTablePopup}
+                        className={tablePopupOpen ? "is-active" : undefined}
+                        aria-label="Table"
+                        title="Table"
+                        aria-haspopup="true"
+                        aria-expanded={tablePopupOpen}
+                    >
                         <TbTableDashed />
                     </button>
                     <div
-                        style={{ display: tablePopupOpen ? "block" : "none" }}
+                        ref={tablePopupRef}
+                        style={{ display: tablePopupOpen ? "flex" : "none" }}
                         className="table-popup"
+                        role="toolbar"
+                        aria-label="Table actions"
                     >
-                        <button>
-                            <TbTablePlus />
-                        </button>
-                        <button>
-                            <TbTableRow />
-                        </button>
-                        <button>
-                            <TbTableColumn />
-                        </button>
+                        <div className="table-popup-group">
+                            <button
+                                aria-label="Insert table"
+                                title="Insert table"
+                                onClick={() => {
+                                    editor
+                                        .chain()
+                                        .focus()
+                                        .insertTable({
+                                            rows: 3,
+                                            cols: 3,
+                                            withHeaderRow: true,
+                                        })
+                                        .run();
+                                    setTablePopupOpen(false);
+                                }}
+                            >
+                                <TbTablePlus />
+                            </button>
+                            <button
+                                aria-label="Add row"
+                                title="Add row"
+                                disabled={!tableState?.canAddRow}
+                                onClick={() =>
+                                    editor.chain().focus().addRowAfter().run()
+                                }
+                            >
+                                <TbTableRow />
+                            </button>
+                            <button
+                                aria-label="Add column"
+                                title="Add column"
+                                disabled={!tableState?.canAddColumn}
+                                onClick={() =>
+                                    editor.chain().focus().addColumnAfter().run()
+                                }
+                            >
+                                <TbTableColumn />
+                            </button>
+                        </div>
+                        <div className="table-popup-group table-popup-group--remove">
+                            <button
+                                aria-label="Delete row"
+                                title="Delete row"
+                                disabled={!tableState?.canDeleteRow}
+                                onClick={() =>
+                                    editor.chain().focus().deleteRow().run()
+                                }
+                            >
+                                <TbRowRemove />
+                            </button>
+                            <button
+                                aria-label="Delete column"
+                                title="Delete column"
+                                disabled={!tableState?.canDeleteColumn}
+                                onClick={() =>
+                                    editor.chain().focus().deleteColumn().run()
+                                }
+                            >
+                                <TbColumnRemove />
+                            </button>
+                            <button
+                                aria-label="Delete table"
+                                title="Delete table"
+                                disabled={!tableState?.canDeleteTable}
+                                onClick={() =>
+                                    editor.chain().focus().deleteTable().run()
+                                }
+                            >
+                                <TbTableMinus />
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <button

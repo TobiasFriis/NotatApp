@@ -285,20 +285,169 @@ div[data-resize-handle] {
     border-radius: 4px;
 }
 
+.table-popup-anchor {
+    position: relative;
+}
+
+.tiptap-toolbar button.is-active {
+    background: var(--color-button-submit-bg);
+    color: var(--color-button-submit-text);
+}
+
+.tiptap-toolbar button:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
 .table-popup {
+    --table-popup-danger: #c62828;
+    --table-popup-shift: var(--popup-shift, 0px);
+
     position: absolute;
-    top: 100%;
-    left: 0;
-    background: white;
-    border: 1px solid #ccc;
-    border-radius: 7px;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(calc(-50% + var(--table-popup-shift)));
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
     padding: 8px;
     z-index: 999;
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    box-shadow: rgba(0, 0, 0, 0.45) 0px 2.95px 2.6px;
+    animation: table-popup-in 120ms ease-out;
+}
+
+/* Caret follows the trigger button even when the popup is shifted */
+.table-popup::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: calc(50% - var(--table-popup-shift));
+    width: 10px;
+    height: 10px;
+    background: var(--color-background);
+    border-top: 1px solid var(--color-border);
+    border-left: 1px solid var(--color-border);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.table-popup-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 4px;
-    max-width: 50px;
+}
+
+.table-popup-group--remove {
+    border-left: 1px solid var(--color-border);
+    padding-left: 12px;
+}
+
+.tiptap-toolbar .table-popup-group--remove button:not(:disabled):hover {
+    background: var(--table-popup-danger);
+    border-color: var(--table-popup-danger);
+    color: #ffffff;
+}
+
+@keyframes table-popup-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(-50% + var(--table-popup-shift)))
+            translateY(-4px);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .table-popup {
+        --table-popup-danger: #e5534b;
+        box-shadow: rgba(255, 255, 255, 0.15) 0px 0.95px 2.6px;
+    }
+}
+
+@media (max-width: 360px) {
+    .table-popup-group--remove {
+        border-left: none;
+        padding-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .table-popup {
+        animation: none;
+    }
+}
+
+.tiptap-toolbar button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.tiptap-toolbar button:disabled:hover {
+    background: var(--color-text-area);
+}
+
+.ProseMirror .tableWrapper {
+    overflow-x: auto;
+    margin: 1em 0;
+}
+
+.ProseMirror table {
+    border-collapse: collapse;
+    table-layout: fixed;
     width: 100%;
+    overflow: hidden;
+}
+
+.ProseMirror td,
+.ProseMirror th {
+    border: 1px solid var(--color-border);
+    padding: 6px 8px;
+    vertical-align: top;
+    position: relative;
+    min-width: 1em;
+    box-sizing: border-box;
+}
+
+.ProseMirror th {
+    font-weight: bold;
+    text-align: left;
+    background: var(--color-accent);
+}
+
+.ProseMirror td p,
+.ProseMirror th p {
+    margin: 0;
+}
+
+.ProseMirror .selectedCell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(100, 150, 255, 0.2);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.ProseMirror .column-resize-handle {
+    position: absolute;
+    top: 0;
+    bottom: -2px;
+    right: -2px;
+    width: 4px;
+    background-color: var(--color-accent);
+    pointer-events: none;
+}
+
+.ProseMirror.resize-cursor {
+    cursor: col-resize;
 }
 
 
