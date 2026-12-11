@@ -17,6 +17,7 @@ import TipTapEditor from "../component/TipTapEditor";
 import { useNavigate } from "react-router-dom";
 import Todos from "../component/Todos";
 import { IoMenu } from "react-icons/io5";
+import { toast } from "react-toastify";
 
 const NotesPage = () => {
     const navigate = useNavigate();
@@ -35,10 +36,6 @@ const NotesPage = () => {
     const [tempContent, setTempContent] = useState<string>("");
 
     const [modalOpen, setModalOpen] = useState<boolean>(false);
-
-    const [notificationType, setNotificationType] = useState<string>("empty");
-    const [notificationText, setNotificationText] = useState<string>("");
-    const [notificationExit, setNotificationExit] = useState<boolean>(false);
 
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<boolean>(false);
@@ -106,9 +103,7 @@ const NotesPage = () => {
         await NoteService.update(openNote.id, title, content);
         await fetchNotes();
         setNoteChanged(false);
-        setNotificationText("Saved note!");
-        setNotificationType("save");
-        handleNotification();
+        toast.success("Note saved");
     };
 
     const handleOpenNote = async (note: Note) => {
@@ -134,9 +129,7 @@ const NotesPage = () => {
         const note = await NoteService.create(title, content, selectedFolder);
         fetchNotes();
         handleOpenNote(note);
-        setNotificationText("Created note!");
-        setNotificationType("add");
-        handleNotification();
+        toast.info("Note created");
     };
 
     const handleUnselectNote = () => {
@@ -150,9 +143,7 @@ const NotesPage = () => {
         await NoteService.delete(openNote.id);
         fetchNotes();
         handleUnselectNote();
-        setNotificationText("Deleted note!");
-        setNotificationType("delete");
-        handleNotification();
+        toast("Note deleted", { className: "toast-delete", icon: <MdDelete /> });
     };
 
     const handleDeleteFolder = async () => {
@@ -160,9 +151,7 @@ const NotesPage = () => {
         await FolderService.delete(selectedFolder);
         fetchFolders();
         setSelectedFolder(undefined);
-        setNotificationText("Deleted folder!");
-        setNotificationType("delete");
-        handleNotification();
+        toast("Folder deleted", { className: "toast-delete", icon: <MdDelete /> });
     };
 
     const createFolder = async () => {
@@ -205,17 +194,6 @@ const NotesPage = () => {
 
     const toggleLeftBar = () => {
         setLeftBarOpen(!leftBarOpen);
-    };
-    const handleNotification = () => {
-        setNotificationExit(false);
-        setTimeout(() => {
-            setNotificationExit(true);
-
-            setTimeout(() => {
-                setNotificationText("");
-                setNotificationType("");
-            }, 350);
-        }, 3000);
     };
 
     useEffect(() => {
@@ -392,13 +370,6 @@ const NotesPage = () => {
                 handleDeleteNote={handleDeleteNote}
                 handleSaveNote={handleSaveNote}
             />
-            <div
-                className={`notes-page-notification-wrapper ${notificationType} ${notificationExit ? "exit" : ""}`}
-                role="status"
-                aria-live="polite"
-            >
-                <label>{notificationText}</label>
-            </div>
         </div>
     );
 };

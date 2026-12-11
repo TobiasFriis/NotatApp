@@ -252,64 +252,6 @@ button.tree-row.tree-label {
     overflow: auto;
 }
 
-/*------------------*/
-/*---NOTIFICATION---*/
-/*------------------*/
-.notes-page-notification-wrapper {
-    transform: translateX(-50%);
-    position: fixed;
-    top: 40px;
-    left: 50%;
-    text-align: center;
-    font-size: 18px;
-    font-weight: bold;
-    padding: 10px;
-    z-index: 100;
-    border: 0px solid #1e90ff;
-    border-radius: 10px;
-    background-color: #add8e6;
-    color: #1e90ff;
-    animation: slideDown 0.35s ease-out forwards;
-}
-@keyframes slideDown {
-    0% {
-        opacity: 0;
-        transform: translate(-50%, -120%);
-    }
-    100% {
-        opacity: 1;
-        transform: translate(-50%, 0);
-    }
-}
-.notes-page-notification-wrapper.exit {
-    animation: slideUp 0.35s ease-in forwards;
-}
-@keyframes slideUp {
-    0% {
-        opacity: 1;
-        transform: translate(-50%, 0);
-    }
-    100% {
-        opacity: 0;
-        transform: translate(-50%, -120%);
-    }
-}
-.notes-page-notification-wrapper.add {
-    background-color: #add8e6;
-    color: #1e90ff;
-}
-.notes-page-notification-wrapper.save {
-    background-color: #d0f0c0;
-    color: #32cd32;
-}
-.notes-page-notification-wrapper.delete {
-    background-color: #fbceb1;
-    color: #f2003c;
-}
-.notes-page-notification-wrapper.empty {
-    padding: 0px;
-}
-
 /*NOTE COMPONENT*/
 .note-card-wrapper {
 }

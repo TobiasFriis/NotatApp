@@ -1,0 +1,43 @@
+/*-----------*/
+/*---TOAST---*/
+/*-----------*/
+.Toastify {
+    --toastify-color-light: var(--color-background);
+    --toastify-text-color-light: var(--color-primary-text);
+    --toastify-color-info: var(--color-link);
+    --toastify-color-success: var(--color-button-submit-bg);
+    --toastify-color-error: var(--color-danger);
+    --toastify-toast-width: 280px;
+    --toastify-toast-min-height: var(--control-height);
+    --toastify-toast-padding: var(--space-2) var(--space-3);
+    --toastify-toast-bd-radius: var(--radius);
+    --toastify-toast-shadow: var(--shadow);
+    --toastify-font-family: inherit;
+}
+
+.Toastify .Toastify__toast {
+    --toast-accent: var(--color-border);
+    border: var(--border-width) solid var(--color-border);
+    border-left: 6px solid var(--toast-accent);
+    font-size: var(--font-md);
+    font-weight: bold;
+}
+.Toastify .Toastify__toast--success {
+    --toast-accent: var(--color-button-submit-bg);
+}
+.Toastify .Toastify__toast--info {
+    --toast-accent: var(--color-link);
+}
+.Toastify .toast-delete {
+    --toast-accent: var(--color-danger);
+}
+.Toastify .toast-delete .Toastify__toast-icon {
+    color: var(--color-danger);
+    font-size: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Toastify .Toastify__toast {
+        animation: none !important;
+    }
+}
